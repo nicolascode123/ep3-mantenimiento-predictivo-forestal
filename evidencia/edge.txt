@@ -1,0 +1,3 @@
+{"event_id": "8b5a93f4-f0a7-4fe1-8156-b564c410e9f4", "anomalia": true, "margen": -0.152539, "fuera_de_banda": ["vib_mean", "vib_max", "temp_mean"], "version": "forestal-sim-v1", "accion": "Revisar equipo"}
+Evento conservado 8b5a93f4-f0a7-4fe1-8156-b564c410e9f4 URLError
+Pendientes tras reconexión: 0

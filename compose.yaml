@@ -1,0 +1,44 @@
+x-app: &app
+  build: .
+  restart: unless-stopped
+  environment: &config
+    DB_PATH: /data/estado.db
+    API_TOKEN: ${API_TOKEN:?Defina API_TOKEN}
+    RATE_LIMIT: ${RATE_LIMIT:-600}
+    SM_ENDPOINT: ${SM_ENDPOINT:-}
+    AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-us-east-1}
+    AMQP_URL: amqp://forestal:${BROKER_PASSWORD:?Use clave hexadecimal}@broker:5672/%2F
+  volumes: [estado:/data]
+services:
+  api:
+    <<: *app
+    ports: ["127.0.0.1:8000:8000"]
+  publicar:
+    <<: *app
+    command: ["python","mensajeria.py","publicar"]
+    depends_on: [api,broker]
+  consumir:
+    <<: *app
+    command: ["python","mensajeria.py","consumir"]
+    depends_on: [api,broker]
+  broker:
+    image: rabbitmq:4.0.5-alpine
+    hostname: broker
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: forestal
+      RABBITMQ_DEFAULT_PASS: ${BROKER_PASSWORD}
+    volumes: [cola:/var/lib/rabbitmq]
+  https:
+    image: caddy:2-alpine
+    profiles: [cloud]
+    restart: unless-stopped
+    ports: ["80:80","443:443"]
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    volumes: [./Caddyfile:/etc/caddy/Caddyfile:ro,certs:/data]
+    depends_on: [api]
+volumes:
+  estado:
+  cola:
+  certs:
